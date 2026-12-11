@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Aoc\Calendar;
 
-it('gives every past year all 25 days', function () {
+it('gives every past year all of its days', function () {
     $days = Calendar::releasedDays(new DateTimeImmutable('2026-11-10 12:00:00'));
 
     $byYear = [];
@@ -14,8 +14,9 @@ it('gives every past year all 25 days', function () {
 
     expect(array_keys($byYear))->toBe(range(2015, 2025))
         ->and($byYear[2015])->toBe(range(1, 25))
-        ->and($byYear[2025])->toBe(range(1, 25))
-        ->and($days)->toHaveCount(275);
+        ->and($byYear[2024])->toBe(range(1, 25))
+        ->and($byYear[2025])->toBe(range(1, 12))
+        ->and($days)->toHaveCount(262);
 });
 
 it('releases no days in the current year outside December', function () {
@@ -30,10 +31,17 @@ it('releases only the days unlocked so far during December', function () {
     expect(collect($days)->where(0, 2026)->pluck(1)->all())->toBe(range(1, 7));
 });
 
-it('caps the current year at 25 days after Christmas', function () {
+it('caps the current year at its last puzzle day', function () {
     $days = Calendar::releasedDays(new DateTimeImmutable('2026-12-31 23:00:00'));
 
-    expect(collect($days)->where(0, 2026)->pluck(1)->all())->toBe(range(1, 25));
+    expect(collect($days)->where(0, 2026)->pluck(1)->all())->toBe(range(1, 12));
+});
+
+it('has 25 days up to 2024 and 12 from 2025', function () {
+    expect(Calendar::lastDay(2015))->toBe(25)
+        ->and(Calendar::lastDay(2024))->toBe(25)
+        ->and(Calendar::lastDay(2025))->toBe(12)
+        ->and(Calendar::lastDay(2026))->toBe(12);
 });
 
 it('derives slugs, paths and links without storing them', function () {
@@ -46,7 +54,8 @@ it('derives slugs, paths and links without storing them', function () {
 it('treats a day solved in its own event window as not retroactive', function () {
     expect(Calendar::isRetroactive('2022-12-09', 2022))->toBeFalse()
         ->and(Calendar::isRetroactive('2022-12-01', 2022))->toBeFalse()
-        ->and(Calendar::isRetroactive('2022-12-25', 2022))->toBeFalse();
+        ->and(Calendar::isRetroactive('2022-12-25', 2022))->toBeFalse()
+        ->and(Calendar::isRetroactive('2025-12-12', 2025))->toBeFalse();
 });
 
 it('treats a day solved outside its own event window as retroactive', function () {
@@ -54,6 +63,7 @@ it('treats a day solved outside its own event window as retroactive', function (
     expect(Calendar::isRetroactive('2022-12-10', 2015))->toBeTrue()
         ->and(Calendar::isRetroactive('2024-07-01', 2023))->toBeTrue()
         ->and(Calendar::isRetroactive('2022-12-26', 2022))->toBeTrue()
+        ->and(Calendar::isRetroactive('2025-12-13', 2025))->toBeTrue()
         ->and(Calendar::isRetroactive('2022-11-30', 2022))->toBeTrue();
 });
 

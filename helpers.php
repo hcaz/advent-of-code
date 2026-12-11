@@ -88,7 +88,7 @@ if (! function_exists('aoc_title')) {
 }
 
 if (! function_exists('aoc_is_retroactive')) {
-    /** Was this solved outside its own Dec 1-25 event window? */
+    /** Was this solved outside its own event window? */
     function aoc_is_retroactive(?string $solvedAt, int $year): bool
     {
         return Calendar::isRetroactive($solvedAt, $year);
@@ -128,7 +128,7 @@ if (! function_exists('aoc_puzzle')) {
 
 if (! function_exists('aoc_problems_for_year')) {
     /**
-     * A year's 25 calendar cells, in day order.
+     * A year's calendar cells, one per puzzle day, in day order.
      *
      * Days with no problem file are absent from the collection, so the slot is
      * null. Absence IS the "not attempted" state -- nothing needs storing for
@@ -147,8 +147,9 @@ if (! function_exists('aoc_problems_for_year')) {
         }
 
         $cells = [];
+        $lastDay = Calendar::lastDay($year);
 
-        for ($day = 1; $day <= Calendar::LAST_DAY; $day++) {
+        for ($day = 1; $day <= $lastDay; $day++) {
             $cells[$day] = $byDay[$day] ?? null;
         }
 

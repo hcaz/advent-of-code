@@ -18,7 +18,8 @@ final class Calendar
 {
     public const FIRST_YEAR = 2015;
 
-    public const LAST_DAY = 25;
+    /** From this year on the event has 12 puzzles instead of 25. */
+    private const SHORT_EVENT_FROM = 2025;
 
     /** Advent of Code unlocks puzzles at midnight EST. */
     private const RELEASE_TZ = 'America/New_York';
@@ -26,7 +27,7 @@ final class Calendar
     /**
      * Every (year, day) pair that has actually been released.
      *
-     * Past years give all 25 days. The current year gives only the days
+     * Past years give all their days. The current year gives only the days
      * unlocked so far, which is none outside December.
      *
      * @return list<array{int, int}>
@@ -41,7 +42,7 @@ final class Calendar
 
         for ($year = self::FIRST_YEAR; $year <= $thisYear; $year++) {
             $last = $year < $thisYear
-                ? self::LAST_DAY
+                ? self::lastDay($year)
                 : self::releasedDaysInCurrentYear($now);
 
             for ($day = 1; $day <= $last; $day++) {
@@ -58,7 +59,13 @@ final class Calendar
             return 0;
         }
 
-        return min((int) $now->format('j'), self::LAST_DAY);
+        return min((int) $now->format('j'), self::lastDay((int) $now->format('Y')));
+    }
+
+    /** Number of puzzle days in a year's event: 25 up to 2024, 12 since. */
+    public static function lastDay(int $year): int
+    {
+        return $year >= self::SHORT_EVENT_FROM ? 12 : 25;
     }
 
     /** Collection item slug, e.g. "2024-01". */
@@ -82,7 +89,7 @@ final class Calendar
     /**
      * Was this solved outside its own event?
      *
-     * The event runs Dec 1-25 of its year. Anything later -- including a day
+     * The event runs from Dec 1 to its last puzzle day. Anything later -- including a day
      * solved in a subsequent December -- counts as retroactive. Returns false
      * when the date is unknown, so an unsolved day is not labelled.
      */
@@ -99,7 +106,7 @@ final class Calendar
         }
 
         return $date < new DateTimeImmutable("{$year}-12-01")
-            || $date > new DateTimeImmutable("{$year}-12-25");
+            || $date > new DateTimeImmutable("{$year}-12-".self::lastDay($year));
     }
 
     /**

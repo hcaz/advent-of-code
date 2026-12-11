@@ -207,10 +207,13 @@ function milestone_for(int $year, array &$milestones, string $api, string $token
     return $milestones[(string) $year] = (int) $milestone['id'];
 }
 
-// --- Existing issues, indexed by number and by title -----------------------
+// --- Existing issues, indexed by number and by year + title ----------------
+//
+// Unsolved days are titled just "Day 1", which is the same in every year, so a
+// title only identifies an issue together with its milestone.
 
 $byNumber = [];
-$byTitle = [];
+$byYearTitle = [];
 $page = 1;
 
 do {
@@ -227,7 +230,7 @@ do {
 
     foreach ($batch as $issue) {
         $byNumber[(int) $issue['number']] = $issue;
-        $byTitle[(string) $issue['title']] = $issue;
+        $byYearTitle[(string) ($issue['milestone']['title'] ?? '')][(string) $issue['title']] = $issue;
     }
 
     $page++;
@@ -278,7 +281,8 @@ foreach (Calendar::releasedDays() as [$year, $day]) {
     };
 
     // Find the existing issue: the stored number first, then the current title,
-    // then the two legacy title formats the old command used to write.
+    // then the legacy title formats the old command used to write -- titles only
+    // within the same year's milestone.
     $stored = $file->get('gitea_issue');
     $issue = null;
 
@@ -294,8 +298,8 @@ foreach (Calendar::releasedDays() as [$year, $day]) {
             sprintf('Day %d - Advent of Code %d', $day, $year),
             sprintf('Day %02d - Advent of Code %d', $day, $year),
         ] as $candidate) {
-            if (isset($byTitle[$candidate])) {
-                $issue = $byTitle[$candidate];
+            if (isset($byYearTitle[(string) $year][$candidate])) {
+                $issue = $byYearTitle[(string) $year][$candidate];
                 break;
             }
         }
