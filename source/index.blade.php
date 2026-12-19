@@ -5,6 +5,10 @@
     $totalStars = $problems->sum(fn ($p) => aoc_stars($p));
 @endphp
 
+@push('head')
+    <link rel="alternate" type="text/markdown" href="/index.md">
+@endpush
+
 @section('body')
     <header class="site-header">
         <h1>Advent of Code</h1>
