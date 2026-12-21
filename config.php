@@ -21,6 +21,10 @@ return [
     // Named site_name, not title: Jigsaw merges site config into page
     // variables, so a key called `title` would shadow every page's own title
     // and a problem with no title would silently inherit the site name.
+    // Taken once when the config loads, so every page in a build shows the
+    // same time rather than whenever that page happened to render.
+    'built_at' => time(),
+
     'site_name' => 'Advent of Code',
     'description' => 'My Advent of Code solutions, every year since 2015.',
 

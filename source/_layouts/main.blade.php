@@ -17,6 +17,15 @@
     <body>
         <div class="wrap">
             @yield('body')
+
+            <footer class="site-footer">
+                @php
+                    // CI builds in UTC, so pin the zone or the time shown is an hour out in summer.
+                    $builtAt = (new DateTimeImmutable('@'.$page->built_at))->setTimezone(new DateTimeZone('Europe/London'));
+                @endphp
+                <p>&copy; {{ $builtAt->format('Y') }} <a href="https://hcaz.uk">Zachary Claret-Scott</a> <span role="img" aria-label="United Kingdom">🇬🇧</span></p>
+                <p>This is a static site last updated <time datetime="{{ $builtAt->format(DATE_ATOM) }}">{{ $builtAt->format('l jS \o\f F Y h:i:s A') }}</time></p>
+            </footer>
         </div>
     </body>
 </html>
